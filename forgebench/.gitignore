@@ -1,0 +1,13 @@
+.env
+.env.*
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+artifacts/venv/
+artifacts/sandbox/
+artifacts/click-base/
+evidence/jobs/
+dist/
+artifacts/profile_runs/
