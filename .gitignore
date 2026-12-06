@@ -22,3 +22,5 @@ evidence/*/mutants/
 __pycache__/
 *.pyc
 .env
+
+artifacts/profile_runs/
