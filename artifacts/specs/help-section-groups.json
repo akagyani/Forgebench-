@@ -1,0 +1,24 @@
+{
+  "task_id": "help-section-groups",
+  "axis": "formatting",
+  "title": "Help Option Groups",
+  "instruction_md": "# Feature: Help Option Groups\n\n## Summary\n\nAllow developers to organize command-line options into named sections within the generated `--help` output by specifying a `help_group` string on individual options. All existing Click functionality and formatting must remain fully functional.\n\n## Interface\n\n- MODIFY `click.core.Option` constructor:\n",
+  "public_api": [
+    {
+      "module": "click.core",
+      "qualname": "Option",
+      "change": "modify",
+      "signature": "def __init__(self, ..., help_group: t.Optional[str] = None, **attrs)",
+      "summary": "Adds help_group to categorize options in help text."
+    }
+  ],
+  "behaviors": [
+    "Options with the same 'help_group' string are rendered together under a heading with that name in the --help output.",
+    "The default 'Options' section only contains options that do not have a 'help_group' assigned.",
+    "Sections are rendered in the order they first appear in the params list."
+  ],
+  "lint": {
+    "passed": true,
+    "violations": []
+  }
+}

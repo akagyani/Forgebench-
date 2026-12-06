@@ -1,0 +1,11 @@
+{
+    "task": {
+        "path": "/home/kiit/work/forgebench/tasks/clirunner-env-update"
+    },
+    "trial_name": "clirunner-env-update__HeQyhrm",
+    "trials_dir": "/home/kiit/work/forgebench/evidence/jobs/clirunner-env-update/clirunner-env-update-nop-2",
+    "agent": {
+        "name": "nop"
+    },
+    "job_id": "1dae5a57-1930-4481-b07f-3ae10aa94abe"
+}

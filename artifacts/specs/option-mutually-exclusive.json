@@ -1,0 +1,24 @@
+{
+  "task_id": "option-mutually-exclusive",
+  "axis": "options",
+  "title": "Mutually Exclusive Options",
+  "instruction_md": "Feature: Mutually Exclusive Options\n\nSummary: Add a 'mutually_exclusive' parameter to Option to prevent multiple specific options from being provided together.\n\n## Interface\n\n- MODIFY `click.core.Option.__init__(self, param_decls=None, show_default=False, prompt=False, confirmation_prompt=False, prompt_at_start=True, hide_input=False, is_flag=None, flag_value=None, multiple=False, count=False, allow_from_autoenv=True, type=None, help=None, hidden=False, show_choices=True, show_envvar=False, mutually_exclusive: t.Optional[t.List[str]] = None, **attrs)`: Adds the `mutually_exclusive` parameter, which accepts a list of option names (strings, matching the option names or long/short flags as defined in parameter declarations, or their destination names) that cannot be used together with this option.\n\n## Behaviour\n\n1. Existing behaviour of Click options, commands, and parameter parsing must remain fully functional.\n2. When parsing command-line arguments or environment variables, if an option configured with `mutually_exclusive` is provided and at least one other option specified in its `mutually_exclusive` list is also provided (either via command-line arguments or environment variables), Click must raise a `click.exceptions.BadOptionUsage` exception.\n3. The `BadOptionUsage` exception raised due to a mutual exclusivity violation must contain an error message that clearly states the conflicting options.\n4. Mutual exclusivity is symmetric or checked from the perspective of any provided option in the mutually exclusive set; if option A defines option B in `mutually_exclusive`, providing both A and B triggers the error regardless of which order they appear or whether they are flags, value options, or envvars.\n\n## Errors and edge cases\n\n- If a user provides mutually exclusive options together, `click.exceptions.BadOptionUsage` is raised with an option name and an informative message indicating that the options cannot be used together.\n- If neither or only one of the mutually exclusive options is provided, no exception is raised by this validation rule.\n\n## Examples\n",
+  "public_api": [
+    {
+      "module": "click.core",
+      "qualname": "Option",
+      "change": "modify",
+      "signature": "def __init__(self, param_decls=None, show_default=False, prompt=False, confirmation_prompt=False, prompt_at_start=True, hide_input=False, is_flag=None, flag_value=None, multiple=False, count=False, allow_from_autoenv=True, type=None, help=None, hidden=False, show_choices=True, show_envvar=False, mutually_exclusive: t.Optional[t.List[str]] = None, **attrs)",
+      "summary": "Adds mutually_exclusive list to track conflicting option names."
+    }
+  ],
+  "behaviors": [
+    "If an option with 'mutually_exclusive=['other_opt']' is provided alongside '--other-opt', raise a BadOptionUsage exception.",
+    "The error message must explicitly list the conflicting options.",
+    "Validation must trigger regardless of whether the options were provided via command line or environment variables."
+  ],
+  "lint": {
+    "passed": true,
+    "violations": []
+  }
+}

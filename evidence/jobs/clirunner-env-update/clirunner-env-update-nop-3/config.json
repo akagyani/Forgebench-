@@ -1,0 +1,15 @@
+{
+    "job_name": "clirunner-env-update-nop-3",
+    "jobs_dir": "/home/kiit/work/forgebench/evidence/jobs/clirunner-env-update",
+    "quiet": true,
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "/home/kiit/work/forgebench/tasks/clirunner-env-update"
+        }
+    ]
+}

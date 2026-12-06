@@ -1,0 +1,1356 @@
+{
+  "base_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "main_head": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "main_checked": true,
+  "proposals": [
+    {
+      "id": "param-type-regex",
+      "axis": "types",
+      "title": "Regex ParamType for pattern validation and capture extraction",
+      "summary": "Add a built-in Regex parameter type that validates string inputs against a regular expression pattern and optionally extracts regex capture groups as a tuple or named dict.",
+      "behaviors": [
+        "A string matching the specified regex pattern converts successfully to the original string when neither extract_groups nor extract_dict is enabled.",
+        "When an input string does not match the compiled pattern, conversion fails with a BadParameter exception stating: f'{value!r} does not match pattern {self.pattern.pattern!r}'.",
+        "When extract_groups=True, convert returns a tuple of matched positional capture groups; when extract_dict=True, convert returns a dictionary of named capture groups.",
+        "Passing both extract_groups=True and extract_dict=True to Regex.__init__ raises a ValueError."
+      ],
+      "public_api": [
+        {
+          "module": "click.types",
+          "qualname": "Regex",
+          "change": "add",
+          "signature": "def __init__(self, pattern: str | re.Pattern[str], *, flags: int = 0, extract_groups: bool = False, extract_dict: bool = False)",
+          "summary": "ParamType that matches strings against a compiled regex, optionally extracting capture groups."
+        },
+        {
+          "module": "click",
+          "qualname": "Regex",
+          "change": "add",
+          "signature": "def __init__(self, pattern: str | re.Pattern[str], *, flags: int = 0, extract_groups: bool = False, extract_dict: bool = False)",
+          "summary": "Re-export of click.types.Regex in the top-level click package."
+        }
+      ],
+      "target_files": [
+        "src/click/types.py",
+        "src/click/__init__.py"
+      ],
+      "novelty_keywords": [
+        "regex",
+        "pattern validation",
+        "capture groups",
+        "parameter type"
+      ],
+      "est_loc": 55
+    },
+    {
+      "id": "choice-prefix-match",
+      "axis": "types",
+      "title": "Configurable prefix matching and normalization in Choice ParamType",
+      "summary": "Add prefix_match mode to click.Choice to allow unambiguous prefix completions/short forms of choices from the CLI, raising BadParameter on ambiguous prefix matches.",
+      "behaviors": [
+        "When prefix_match=True, passing an unambiguous prefix of a choice (e.g. 'st' for choices ['start', 'stop', 'restart']) resolves and converts to the full matched choice value.",
+        "When prefix_match=True and an input is an exact match for one choice while also being a prefix of another choice (e.g. 'start' in ['start', 'starting']), exact match takes precedence without error.",
+        "When prefix_match=True and an input matches multiple choices ambiguously (e.g. 's' for ['start', 'stop']), conversion fails with BadParameter with message f'{value!r} is ambiguous: candidate matches are {candidates}'.",
+        "When prefix_match=False (the default), prefixes that are not exact choices fail with the standard invalid choice message."
+      ],
+      "public_api": [
+        {
+          "module": "click.types",
+          "qualname": "Choice.__init__",
+          "change": "modify",
+          "signature": "def __init__(self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True, *, prefix_match: bool = False) -> None",
+          "summary": "Accept prefix_match keyword argument enabling unambiguous prefix resolution."
+        }
+      ],
+      "target_files": [
+        "src/click/types.py"
+      ],
+      "novelty_keywords": [
+        "choice",
+        "prefix match",
+        "abbreviation",
+        "ambiguity detection"
+      ],
+      "est_loc": 45
+    },
+    {
+      "id": "option-mutually-exclusive",
+      "axis": "options",
+      "title": "Mutually exclusive options enforcement on Option",
+      "summary": "Add a mutually_exclusive parameter to click.Option allowing options to declare other options they cannot be combined with, raising BadOptionUsage upon conflict.",
+      "behaviors": [
+        "Providing an option and any option named in its mutually_exclusive list concurrently in CLI args raises BadOptionUsage with message f'Option {opt_name!r} cannot be used with {conflicting_opt!r}.' and exit code 2.",
+        "Providing only one option from a mutually exclusive group succeeds and sets parameter values normally without raising an error.",
+        "Providing an option with default values does not trigger mutual exclusivity violation against another explicitly passed option unless the option's value was explicitly provided on the CLI (ParameterSource.COMMANDLINE)."
+      ],
+      "public_api": [
+        {
+          "module": "click.core",
+          "qualname": "Option.__init__",
+          "change": "modify",
+          "signature": "def __init__(self, param_decls: cabc.Sequence[str] | None = None, *, show_default: bool | str | None = None, prompt: bool | str = False, confirmation_prompt: bool | str = False, prompt_required: bool = True, hide_input: bool = False, is_flag: bool | None = None, flag_value: t.Any | None = None, multiple: bool = False, count: bool = False, allow_from_autoenv: bool = True, type: ParamType | t.Any | None = None, help: str | None = None, hidden: bool = False, show_choices: bool = True, show_envvar: bool = False, mutually_exclusive: cabc.Sequence[str] | None = None, **attrs: t.Any) -> None",
+          "summary": "Add mutually_exclusive parameter to Option.__init__."
+        },
+        {
+          "module": "click.decorators",
+          "qualname": "option",
+          "change": "modify",
+          "signature": "def option(*param_decls: str, mutually_exclusive: cabc.Sequence[str] | None = None, cls: type[Option] | None = None, **attrs: t.Any) -> t.Callable[[FC], FC]",
+          "summary": "Forward mutually_exclusive parameter to Option constructor."
+        }
+      ],
+      "target_files": [
+        "src/click/core.py",
+        "src/click/decorators.py"
+      ],
+      "novelty_keywords": [
+        "mutually exclusive",
+        "conflicting options",
+        "option validation",
+        "bad option usage"
+      ],
+      "est_loc": 50
+    },
+    {
+      "id": "option-alias-deprecation",
+      "axis": "options",
+      "title": "Deprecated flag aliases on Option with warning emitter",
+      "summary": "Allow defining specific secondary option flag declarations as deprecated aliases with custom warning messages or default deprecation notices without deprecating the primary option.",
+      "behaviors": [
+        "Using a deprecated alias specified via deprecated_aliases={'--old': 'Use --new instead'} emits a UserWarning with the given warning message to stderr and still sets the option parameter correctly.",
+        "Using the primary, non-deprecated option flag does not emit any deprecation warning.",
+        "In help rendering via --help, the deprecated alias flags are either excluded or suffixed with '[deprecated]' according to show_deprecated_aliases=False (default: omitted)."
+      ],
+      "public_api": [
+        {
+          "module": "click.core",
+          "qualname": "Option.__init__",
+          "change": "modify",
+          "signature": "def __init__(self, param_decls: cabc.Sequence[str] | None = None, *, deprecated_aliases: cabc.Mapping[str, str] | None = None, show_deprecated_aliases: bool = False, **attrs: t.Any) -> None",
+          "summary": "Support deprecated_aliases dictionary mapping flags to deprecation warning messages and show_deprecated_aliases flag."
+        },
+        {
+          "module": "click.decorators",
+          "qualname": "option",
+          "change": "modify",
+          "signature": "def option(*param_decls: str, deprecated_aliases: cabc.Mapping[str, str] | None = None, show_deprecated_aliases: bool = False, cls: type[Option] | None = None, **attrs: t.Any) -> t.Callable[[FC], FC]",
+          "summary": "Forward deprecated_aliases and show_deprecated_aliases to Option."
+        }
+      ],
+      "target_files": [
+        "src/click/core.py",
+        "src/click/decorators.py"
+      ],
+      "novelty_keywords": [
+        "option aliases",
+        "deprecated alias",
+        "deprecation warning",
+        "help formatting"
+      ],
+      "est_loc": 65
+    },
+    {
+      "id": "formatting-section-order",
+      "axis": "formatting",
+      "title": "Configurable custom help sections and section ordering in HelpFormatter",
+      "summary": "Allow HelpFormatter and Context to record and render named help sections in explicit custom order or group options into categorized help sections.",
+      "behaviors": [
+        "Calling HelpFormatter.write_heading_section(name, rows, priority=0) registers a definition list section with a priority rank; sections render ordered by ascending priority in getvalue().",
+        "When an Option defines help_section='Advanced Options', get_help(ctx) displays that option under an 'Advanced Options:' heading instead of the generic 'Options:' heading.",
+        "If no options are assigned to a custom help_section, the section heading is not written to help output.",
+        "Calling write_heading_section with empty rows produces no text and does not write an empty heading."
+      ],
+      "public_api": [
+        {
+          "module": "click.formatting",
+          "qualname": "HelpFormatter.write_heading_section",
+          "change": "add",
+          "signature": "def write_heading_section(self, heading: str, rows: cabc.Iterable[tuple[str, str]], priority: int = 0) -> None",
+          "summary": "Register a section with a heading and definition rows sorted by priority."
+        },
+        {
+          "module": "click.core",
+          "qualname": "Option.__init__",
+          "change": "modify",
+          "signature": "def __init__(self, param_decls: cabc.Sequence[str] | None = None, *, help_section: str | None = None, **attrs: t.Any) -> None",
+          "summary": "Add help_section attribute to Option to categorize options in help output."
+        }
+      ],
+      "target_files": [
+        "src/click/formatting.py",
+        "src/click/core.py"
+      ],
+      "novelty_keywords": [
+        "help sections",
+        "help categories",
+        "section ordering",
+        "option grouping"
+      ],
+      "est_loc": 75
+    },
+    {
+      "id": "formatting-error-hint-provider",
+      "axis": "formatting",
+      "title": "Registerable error hint formatters on UsageError",
+      "summary": "Provide a clean mechanism on UsageError and ClickException to attach contextual remediations or command hints rendered at the bottom of error outputs.",
+      "behaviors": [
+        "A UsageError with a registered hint list renders each hint formatted under a 'Hint: ' prefix after the primary error message when show() or format_message() is evaluated.",
+        "Calling UsageError.add_hint(hint: str) appends the hint string, stripped of extra surrounding whitespace.",
+        "When an empty hint or whitespace-only string is passed to add_hint(), a ValueError is raised and no hint is added."
+      ],
+      "public_api": [
+        {
+          "module": "click.exceptions",
+          "qualname": "UsageError.add_hint",
+          "change": "add",
+          "signature": "def add_hint(self, hint: str) -> None",
+          "summary": "Add a suggestion or remediation hint string to the usage error display."
+        },
+        {
+          "module": "click.exceptions",
+          "qualname": "UsageError.__init__",
+          "change": "modify",
+          "signature": "def __init__(self, message: str, ctx: Context | None = None, *, hints: cabc.Sequence[str] | None = None) -> None",
+          "summary": "Accept optional initial list of hints for the usage error."
+        }
+      ],
+      "target_files": [
+        "src/click/exceptions.py"
+      ],
+      "novelty_keywords": [
+        "error hint",
+        "usage error",
+        "remediation",
+        "error formatting"
+      ],
+      "est_loc": 35
+    },
+    {
+      "id": "context-alias-resolution",
+      "axis": "context",
+      "title": "Command name aliases mapping on Group",
+      "summary": "Allow Click Group commands to define an explicit mapping or iterable of alias names for subcommands with automatic help display and canonical name resolution.",
+      "behaviors": [
+        "Invoking a group subcommand via any registered alias (e.g. 'co' for 'checkout') resolves and executes the target command with Context.invoked_subcommand set to the canonical name.",
+        "Group.resolve_command returns the canonical name and command object when given a registered alias name.",
+        "Registering an alias that collides with an existing command name or another alias in the same Group raises a ValueError with message f'Alias {alias!r} is already registered.'",
+        "Command help for the group lists aliases next to the subcommand name or in a dedicated Aliases display when show_aliases=True."
+      ],
+      "public_api": [
+        {
+          "module": "click.core",
+          "qualname": "Group.add_alias",
+          "change": "add",
+          "signature": "def add_alias(self, alias: str, target_name: str) -> None",
+          "summary": "Register an alias name that routes to an existing subcommand."
+        },
+        {
+          "module": "click.core",
+          "qualname": "Group.__init__",
+          "change": "modify",
+          "signature": "def __init__(self, name: str | None = None, commands: cabc.MutableMapping[str, Command] | cabc.Sequence[Command] | None = None, *, aliases: cabc.Mapping[str, str] | None = None, **attrs: t.Any) -> None",
+          "summary": "Accept an initial aliases dictionary mapping alias string to target command string."
+        }
+      ],
+      "target_files": [
+        "src/click/core.py"
+      ],
+      "novelty_keywords": [
+        "subcommand alias",
+        "group resolution",
+        "command alias",
+        "alias mapping"
+      ],
+      "est_loc": 60
+    },
+    {
+      "id": "context-cleanup-callbacks",
+      "axis": "context",
+      "title": "Priority-ordered and failure-isolated cleanup hooks on Context",
+      "summary": "Extend Context lifecycle management with call_on_close hooks that support reverse priority execution and graceful error suppression.",
+      "behaviors": [
+        "Registered call_on_close callbacks with higher priority values run before callbacks with lower priority values; callbacks with equal priority run in LIFO order.",
+        "When ignore_errors=True is passed to call_on_close, any exception raised by that callback is suppressed, allowing subsequent registered close callbacks to execute.",
+        "When ignore_errors=False (the default) and multiple callbacks raise exceptions, the close() method chains remaining exceptions via BaseExceptionGroup or raises the first exception while still executing all remaining callbacks."
+      ],
+      "public_api": [
+        {
+          "module": "click.core",
+          "qualname": "Context.call_on_close",
+          "change": "modify",
+          "signature": "def call_on_close(self, f: t.Callable[..., t.Any], *, priority: int = 0, ignore_errors: bool = False) -> t.Callable[..., t.Any]",
+          "summary": "Add priority and ignore_errors keyword-only arguments to Context.call_on_close."
+        }
+      ],
+      "target_files": [
+        "src/click/core.py"
+      ],
+      "novelty_keywords": [
+        "context cleanup",
+        "lifecycle hooks",
+        "priority close",
+        "error suppression"
+      ],
+      "est_loc": 45
+    },
+    {
+      "id": "termui-prompt-validator",
+      "axis": "termui_testing",
+      "title": "Validator callback with retry message for click.prompt",
+      "summary": "Allow click.prompt to accept a validator callable returning True/False or (bool, str) that enforces custom validation logic with localized retry messages before converting or returning.",
+      "behaviors": [
+        "When validator returns False, prompt displays a default error message 'Error: Invalid value.' and re-prompts the user.",
+        "When validator returns (False, 'Must contain at least 8 chars'), prompt displays 'Error: Must contain at least 8 chars' and re-prompts the user.",
+        "When validator returns True or (True, None), prompt accepts the input and proceeds to type conversion and return.",
+        "If validator raises an unhandled exception other than click.UsageError or ValueError, the exception propagates without entering an infinite prompt loop."
+      ],
+      "public_api": [
+        {
+          "module": "click.termui",
+          "qualname": "prompt",
+          "change": "modify",
+          "signature": "def prompt(text: str, default: t.Any = None, hide_input: bool = False, confirmation_prompt: bool | str = False, type: ParamType | type | None = None, value_proc: t.Callable[[str], t.Any] | None = None, prompt_suffix: str = ': ', show_default: bool | str = True, err: bool = False, show_choices: bool = True, *, validator: t.Callable[[t.Any], bool | tuple[bool, str | None]] | None = None) -> t.Any",
+          "summary": "Add validator keyword parameter to click.prompt for custom validation and error messages."
+        }
+      ],
+      "target_files": [
+        "src/click/termui.py"
+      ],
+      "novelty_keywords": [
+        "prompt validation",
+        "retry message",
+        "interactive prompt",
+        "input validation"
+      ],
+      "est_loc": 40
+    },
+    {
+      "id": "clirunner-assert-helpers",
+      "axis": "termui_testing",
+      "title": "Assertion helpers and structured exit inspection on Result",
+      "summary": "Add assertions and structured exit inspect helpers on Result in click.testing for cleaner CLI test assertions.",
+      "behaviors": [
+        "Calling result.assert_success() succeeds silently if result.exit_code == 0, and raises an AssertionError detailing exit code, output, and exception if exit_code != 0.",
+        "Calling result.assert_failure(exit_code=2) succeeds if result.exit_code == 2, and raises an AssertionError if result.exit_code != 2.",
+        "Calling result.assert_output_contains('pattern') succeeds if the substring is in result.output, and raises an AssertionError with message f'Expected {pattern!r} in output: {result.output!r}' if missing.",
+        "Passing a non-integer or negative value to assert_failure(exit_code=...) raises a ValueError."
+      ],
+      "public_api": [
+        {
+          "module": "click.testing",
+          "qualname": "Result.assert_success",
+          "change": "add",
+          "signature": "def assert_success(self) -> None",
+          "summary": "Assert that command exited with exit code 0; raise AssertionError with diagnostic info otherwise."
+        },
+        {
+          "module": "click.testing",
+          "qualname": "Result.assert_failure",
+          "change": "add",
+          "signature": "def assert_failure(self, exit_code: int | None = None) -> None",
+          "summary": "Assert that command exited with a non-zero exit code (or specific exit code)."
+        },
+        {
+          "module": "click.testing",
+          "qualname": "Result.assert_output_contains",
+          "change": "add",
+          "signature": "def assert_output_contains(self, text: str) -> None",
+          "summary": "Assert that the output contains the given substring."
+        }
+      ],
+      "target_files": [
+        "src/click/testing.py"
+      ],
+      "novelty_keywords": [
+        "testing result",
+        "assertion helpers",
+        "clirunner",
+        "exit inspection"
+      ],
+      "est_loc": 50
+    },
+    {
+      "id": "param-type-delimited-list",
+      "axis": "types",
+      "title": "DelimitedList ParamType",
+      "summary": "Add DelimitedList parameter type to parse delimited string sequences (e.g. comma-separated values) with sub-type conversion and length constraints.",
+      "behaviors": [
+        "DelimitedList parses a delimited string into a tuple of converted items using an underlying item ParamType: DelimitedList(click.INT, delimiter=',') converts '1,2,3' to (1, 2, 3).",
+        "Honors min_items and max_items bounds during conversion, raising BadParameter with message 'Expected at least {min_items} items, got {count}.' or 'Expected at most {max_items} items, got {count}.' if violated.",
+        "When strip=True (default), leading and trailing whitespace is stripped from each token prior to item conversion; empty strings after stripping raise BadParameter with message 'Item cannot be empty.' unless allow_empty=True.",
+        "Shell completion delegates to the underlying item type shell_complete for the trailing fragment after the last delimiter."
+      ],
+      "public_api": [
+        {
+          "module": "click.types",
+          "qualname": "DelimitedList",
+          "change": "add",
+          "signature": "def __init__(self, type: ParamType | type[t.Any] | None=None, delimiter: str=',', *, min_items: int | None=None, max_items: int | None=None, strip: bool=True, allow_empty: bool=False) -> None",
+          "summary": "ParamType that splits input strings by a delimiter and converts each token using a sub-type."
+        },
+        {
+          "module": "click",
+          "qualname": "DelimitedList",
+          "change": "add",
+          "signature": "def __init__(self, type: ParamType | type[t.Any] | None=None, delimiter: str=',', *, min_items: int | None=None, max_items: int | None=None, strip: bool=True, allow_empty: bool=False) -> None",
+          "summary": "Export of DelimitedList in the click top-level namespace."
+        }
+      ],
+      "target_files": [
+        "src/click/types.py",
+        "src/click/__init__.py"
+      ],
+      "novelty_keywords": [
+        "delimited",
+        "csv",
+        "sub-type",
+        "tokenized"
+      ],
+      "est_loc": 75
+    },
+    {
+      "id": "param-type-keyed-tuple",
+      "axis": "types",
+      "title": "KeyedTuple ParamType",
+      "summary": "Add KeyedTuple parameter type to convert delimited string inputs into typed NamedTuple instances with automatic field type resolution.",
+      "behaviors": [
+        "KeyedTuple converts an input value into an instance of a specified typing.NamedTuple class by matching positional comma-separated or whitespace-separated arguments against the named tuple fields.",
+        "Allows supplying explicit separators via sep (default ','): 'host=localhost,port=8080' or 'localhost,8080' mapped positionally.",
+        "If the number of parsed items does not match named tuple fields, fails with BadParameter('Expected {expected} items for {name}, got {actual}.').",
+        "Type annotations on named tuple fields are automatically converted using Click's internal type mapping (e.g. int -> click.INT)."
+      ],
+      "public_api": [
+        {
+          "module": "click.types",
+          "qualname": "KeyedTuple",
+          "change": "add",
+          "signature": "def __init__(self, tuple_type: type[tuple[t.Any, ...]], sep: str=',') -> None",
+          "summary": "ParamType that parses delimited tokens directly into a typed NamedTuple instance."
+        },
+        {
+          "module": "click",
+          "qualname": "KeyedTuple",
+          "change": "add",
+          "signature": "def __init__(self, tuple_type: type[tuple[t.Any, ...]], sep: str=',') -> None",
+          "summary": "Export of KeyedTuple in the click top-level namespace."
+        }
+      ],
+      "target_files": [
+        "src/click/types.py",
+        "src/click/__init__.py"
+      ],
+      "novelty_keywords": [
+        "namedtuple",
+        "keyed",
+        "record",
+        "structured-type"
+      ],
+      "est_loc": 85
+    },
+    {
+      "id": "option-depends-on-requirement",
+      "axis": "options",
+      "title": "Option Depends-On Prerequisites",
+      "summary": "Introduce option dependency enforcement via depends_on to reject options specified without their required companion options.",
+      "behaviors": [
+        "When an Option is created with depends_on=['opt_a'], Click verifies that 'opt_a' was provided when this option is present; if 'opt_a' is missing from the invocation context, Click raises click.BadOptionUsage(self.name, f\"Option '{self.name}' requires option '--{opt_a}'.\", ctx).",
+        "Supports multiple prerequisite options in depends_on: all must be present if the dependent option is passed.",
+        "When the dependent option is not passed on the CLI or environment, prerequisite options are not enforced.",
+        "Works seamlessly across default values: if a dependent option gets its value from a default and default_enforced=True, dependencies are verified; otherwise dependencies are only enforced when ParameterSource is not DEFAULT."
+      ],
+      "public_api": [
+        {
+          "module": "click.core",
+          "qualname": "Option.__init__",
+          "change": "modify",
+          "signature": "def __init__(self, param_decls: cabc.Sequence[str] | None=None, show_default: bool | str | None=None, prompt: bool | str=False, confirmation_prompt: bool | str=False, prompt_required: bool=True, hide_input: bool=False, is_flag: bool | None=None, flag_value: t.Any | None=None, multiple: bool=False, count: bool=False, allow_from_autoenv: bool=True, type: ParamType | type[t.Any] | None=None, help: str | None=None, hidden: bool=False, show_choices: bool=True, show_envvar: bool=False, depends_on: cabc.Sequence[str] | None=None, **attrs: t.Any) -> None",
+          "summary": "Add depends_on parameter to Option to require presence of prerequisite options."
+        },
+        {
+          "module": "click",
+          "qualname": "option",
+          "change": "modify",
+          "signature": "def option(*param_decls: str, cls: type[Option] | None=None, depends_on: cabc.Sequence[str] | None=None, **attrs: t.Any) -> t.Callable[[FC], FC]",
+          "summary": "Accept depends_on keyword argument forwarding to Option."
+        }
+      ],
+      "target_files": [
+        "src/click/core.py",
+        "src/click/decorators.py"
+      ],
+      "novelty_keywords": [
+        "depends-on",
+        "conditional-option",
+        "dependency",
+        "prerequisite"
+      ],
+      "est_loc": 65
+    },
+    {
+      "id": "option-value-transform",
+      "axis": "options",
+      "title": "Option Value Transformation Hook",
+      "summary": "Allow defining post-type-conversion transformation callbacks directly on Option via transform.",
+      "behaviors": [
+        "When an Option is created with envvar_fallback_only=True and an envvar is configured, the environment variable is read only if no CLI option was passed, avoiding overriding explicitly set defaults.",
+        "When transform is provided (a callable t.Callable[[t.Any], t.Any]), Option.process_value applies transform to the converted value immediately after type conversion and before custom validation callbacks.",
+        "If transform raises ValueError(msg), it is wrapped into BadParameter(str(msg), ctx=ctx, param=self).",
+        "Transforms are applied to default values if provided unless the default value is None and the parameter is not required."
+      ],
+      "public_api": [
+        {
+          "module": "click.core",
+          "qualname": "Option.__init__",
+          "change": "modify",
+          "signature": "def __init__(self, param_decls: cabc.Sequence[str] | None=None, show_default: bool | str | None=None, prompt: bool | str=False, confirmation_prompt: bool | str=False, prompt_required: bool=True, hide_input: bool=False, is_flag: bool | None=None, flag_value: t.Any | None=None, multiple: bool=False, count: bool=False, allow_from_autoenv: bool=True, type: ParamType | type[t.Any] | None=None, help: str | None=None, hidden: bool=False, show_choices: bool=True, show_envvar: bool=False, transform: t.Callable[[t.Any], t.Any] | None=None, **attrs: t.Any) -> None",
+          "summary": "Add transform callable parameter to Option to post-process converted parameter values."
+        },
+        {
+          "module": "click",
+          "qualname": "option",
+          "change": "modify",
+          "signature": "def option(*param_decls: str, cls: type[Option] | None=None, transform: t.Callable[[t.Any], t.Any] | None=None, **attrs: t.Any) -> t.Callable[[FC], FC]",
+          "summary": "Accept transform keyword argument forwarding to Option."
+        }
+      ],
+      "target_files": [
+        "src/click/core.py",
+        "src/click/decorators.py"
+      ],
+      "novelty_keywords": [
+        "transform",
+        "post-process",
+        "value-mapper",
+        "sanitize"
+      ],
+      "est_loc": 55
+    },
+    {
+      "id": "formatting-write-key-value",
+      "axis": "formatting",
+      "title": "HelpFormatter Key-Value Alignment Helper",
+      "summary": "Add write_key_value to HelpFormatter for structured, aligned output of configuration items and metadata in help output.",
+      "behaviors": [
+        "Calling HelpFormatter.write_key_value(key, value) outputs aligned key-value pairs formatted with key_padding and separator (default ': ').",
+        "When value contains multiple lines, subsequent lines are automatically indented to align with the first character of the value column.",
+        "Raises ValueError('Key cannot be empty.') if key is empty or whitespace-only."
+      ],
+      "public_api": [
+        {
+          "module": "click.formatting",
+          "qualname": "HelpFormatter.write_key_value",
+          "change": "add",
+          "signature": "def write_key_value(self, key: str, value: str, *, separator: str=': ', key_width: int | None=None) -> None",
+          "summary": "Write an aligned key-value line to the help formatter with multiline value indentation."
+        }
+      ],
+      "target_files": [
+        "src/click/formatting.py"
+      ],
+      "novelty_keywords": [
+        "write-key-value",
+        "aligned-output",
+        "formatter-pair",
+        "field-alignment"
+      ],
+      "est_loc": 45
+    },
+    {
+      "id": "formatting-command-help-banner",
+      "axis": "formatting",
+      "title": "Command Help Banner Formatting",
+      "summary": "Support customizable top-of-help text banner rendering via Command.help_banner and HelpFormatter.write_banner.",
+      "behaviors": [
+        "When context_settings['help_banner'] is set on Command or Context, HelpFormatter outputs the banner above the usage line separated by an empty paragraph.",
+        "If help_banner is a callable (ctx -> str), it is evaluated dynamically when generating help via ctx.get_help().",
+        "If help_banner returns an empty string or None, no banner paragraph or blank line is written.",
+        "When HelpFormatter.write_banner(banner) is called directly, it applies current indentation and word-wrapping according to formatter max_width."
+      ],
+      "public_api": [
+        {
+          "module": "click.formatting",
+          "qualname": "HelpFormatter.write_banner",
+          "change": "add",
+          "signature": "def write_banner(self, banner: str) -> None",
+          "summary": "Write a wrapped top-level banner paragraph to the help formatter."
+        },
+        {
+          "module": "click.core",
+          "qualname": "Command.__init__",
+          "change": "modify",
+          "signature": "def __init__(self, name: str | None, context_settings: cabc.MutableMapping[str, t.Any] | None=None, callback: t.Callable[..., t.Any] | None=None, params: list[Parameter] | None=None, help: str | None=None, epilog: str | None=None, short_help: str | None=None, options_metavar: str | None='[OPTIONS]', add_help_option: bool=True, no_args_is_help: bool=False, hidden: bool=False, deprecated: bool | str=False, help_banner: str | t.Callable[[Context], str] | None=None) -> None",
+          "summary": "Accept help_banner attribute on Command to print a top-level banner in command help."
+        }
+      ],
+      "target_files": [
+        "src/click/formatting.py",
+        "src/click/core.py"
+      ],
+      "novelty_keywords": [
+        "help-banner",
+        "header-banner",
+        "usage-header",
+        "dynamic-banner"
+      ],
+      "est_loc": 50
+    },
+    {
+      "id": "context-consume-param",
+      "axis": "context",
+      "title": "Context Parameter Consumption",
+      "summary": "Add consume_param method on Context to atomically extract and remove processed parameter values before forwarding kwargs.",
+      "behaviors": [
+        "Context.consume_param(name) retrieves the value of parameter name in ctx.params and deletes it from ctx.params, returning the value.",
+        "If name is not found in ctx.params, raises KeyError(f\"Parameter '{name}' not found in context parameters.\") unless default is provided, returning default.",
+        "Parameter sources tracking is also updated: ctx.get_parameter_source(name) continues to return the original source even after parameter consumption."
+      ],
+      "public_api": [
+        {
+          "module": "click.core",
+          "qualname": "Context.consume_param",
+          "change": "add",
+          "signature": "def consume_param(self, name: str, default: t.Any=...) -> t.Any",
+          "summary": "Retrieve and remove a parameter value from ctx.params."
+        }
+      ],
+      "target_files": [
+        "src/click/core.py"
+      ],
+      "novelty_keywords": [
+        "consume-param",
+        "pop-param",
+        "context-state",
+        "param-drain"
+      ],
+      "est_loc": 30
+    },
+    {
+      "id": "context-command-before-invoke",
+      "axis": "context",
+      "title": "Command Pre-Invocation Hooks",
+      "summary": "Add before_invoke hook decorator to Command to execute setup logic with context before the main callback runs.",
+      "behaviors": [
+        "Command.before_invoke registers a pre-execution hook callback (t.Callable[[Context], None]) executed immediately prior to callback invocation in Command.invoke.",
+        "Multiple hooks registered via before_invoke execute in registration order.",
+        "If a before_invoke hook raises an exception (such as click.Abort or click.ClickException), subsequent hooks and the main command callback are aborted and the exception propagates normally."
+      ],
+      "public_api": [
+        {
+          "module": "click.core",
+          "qualname": "Command.before_invoke",
+          "change": "add",
+          "signature": "def before_invoke(self, f: t.Callable[[Context], None]) -> t.Callable[[Context], None]",
+          "summary": "Decorator/method to register a hook callback executed before the command's primary callback."
+        }
+      ],
+      "target_files": [
+        "src/click/core.py"
+      ],
+      "novelty_keywords": [
+        "before-invoke",
+        "hook",
+        "pre-run",
+        "lifecycle"
+      ],
+      "est_loc": 40
+    },
+    {
+      "id": "termui-testing-isolated-env",
+      "axis": "termui_testing",
+      "title": "CliRunner Isolated Environment Context Manager",
+      "summary": "Add isolated_env context manager to CliRunner for clean and scoped environment variable testing.",
+      "behaviors": [
+        "CliRunner.isolated_env context manager creates a temporary environment overlay that temporarily modifies os.environ and restores it completely upon exit.",
+        "Accepts initial dict of environment variables, with support for clearing specific variables by mapping them to None.",
+        "Can be used standalone outside runner.invoke: with runner.isolated_env({'FOO': 'bar', 'EXISTING': None}): os.environ['FOO'] == 'bar' and 'EXISTING' not in os.environ.",
+        "Calling isolated_env with non-mapping raises TypeError('env must be a mapping of string keys and string/None values')."
+      ],
+      "public_api": [
+        {
+          "module": "click.testing",
+          "qualname": "CliRunner.isolated_env",
+          "change": "add",
+          "signature": "def isolated_env(self, env: cabc.Mapping[str, str | None] | None=None) -> cabc.Generator[dict[str, str], None, None]",
+          "summary": "Context manager providing isolated os.environ modifications with automatic restoration."
+        }
+      ],
+      "target_files": [
+        "src/click/testing.py"
+      ],
+      "novelty_keywords": [
+        "isolated-env",
+        "environment-fixture",
+        "runner-env",
+        "environ-isolation"
+      ],
+      "est_loc": 45
+    },
+    {
+      "id": "termui-testing-result-output-helpers",
+      "axis": "termui_testing",
+      "title": "Result Output Inspection and Substring Assertion",
+      "summary": "Add lines property and assert_output_contains convenience method to testing Result for output inspection.",
+      "behaviors": [
+        "Result gains an lines property returning result.output.splitlines().",
+        "Result gains an assert_output_contains(sub: str) method which passes silently if sub is in result.output, or raises AssertionError(f\"{sub!r} not found in output: {result.output!r}\").",
+        "assert_output_contains takes an optional case_sensitive boolean flag (default True); when False, checks case-insensitively."
+      ],
+      "public_api": [
+        {
+          "module": "click.testing",
+          "qualname": "Result.lines",
+          "change": "add",
+          "signature": "def lines(self) -> list[str]",
+          "summary": "Property returning stdout and stderr combined output split into individual lines without line breaks."
+        },
+        {
+          "module": "click.testing",
+          "qualname": "Result.assert_output_contains",
+          "change": "add",
+          "signature": "def assert_output_contains(self, text: str, *, case_sensitive: bool=True) -> None",
+          "summary": "Assert that a substring is present in the command output with clear diagnostic message."
+        }
+      ],
+      "target_files": [
+        "src/click/testing.py"
+      ],
+      "novelty_keywords": [
+        "result-lines",
+        "assert-output-contains",
+        "output-inspection",
+        "testing-helper"
+      ],
+      "est_loc": 30
+    }
+  ],
+  "verdicts": [
+    {
+      "proposal_id": "param-type-regex",
+      "passed": false,
+      "checks": [
+        {
+          "name": "symbol_collision",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "git_history",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "upstream_main",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "changelog",
+          "passed": false,
+          "detail": "Regex, parameter type"
+        },
+        {
+          "name": "shape",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "proposal_id": "choice-prefix-match",
+      "passed": true,
+      "checks": [
+        {
+          "name": "symbol_collision",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "git_history",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "upstream_main",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "changelog",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shape",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "proposal_id": "option-mutually-exclusive",
+      "passed": true,
+      "checks": [
+        {
+          "name": "symbol_collision",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "git_history",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "upstream_main",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "changelog",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shape",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "proposal_id": "option-alias-deprecation",
+      "passed": true,
+      "checks": [
+        {
+          "name": "symbol_collision",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "git_history",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "upstream_main",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "changelog",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shape",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "proposal_id": "formatting-section-order",
+      "passed": true,
+      "checks": [
+        {
+          "name": "symbol_collision",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "git_history",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "upstream_main",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "changelog",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shape",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "proposal_id": "formatting-error-hint-provider",
+      "passed": false,
+      "checks": [
+        {
+          "name": "symbol_collision",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "git_history",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "upstream_main",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "changelog",
+          "passed": false,
+          "detail": "error hint, usage error"
+        },
+        {
+          "name": "shape",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "proposal_id": "context-alias-resolution",
+      "passed": true,
+      "checks": [
+        {
+          "name": "symbol_collision",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "git_history",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "upstream_main",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "changelog",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shape",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "proposal_id": "context-cleanup-callbacks",
+      "passed": true,
+      "checks": [
+        {
+          "name": "symbol_collision",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "git_history",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "upstream_main",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "changelog",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shape",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "proposal_id": "termui-prompt-validator",
+      "passed": true,
+      "checks": [
+        {
+          "name": "symbol_collision",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "git_history",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "upstream_main",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "changelog",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shape",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "proposal_id": "clirunner-assert-helpers",
+      "passed": false,
+      "checks": [
+        {
+          "name": "symbol_collision",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "git_history",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "upstream_main",
+          "passed": false,
+          "detail": "keyword 'clirunner' matches post-pin commit: fdb65f4 Add `context_settings` parameter to `CliRunner.invoke` (#3896)"
+        },
+        {
+          "name": "changelog",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shape",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "proposal_id": "param-type-delimited-list",
+      "passed": true,
+      "checks": [
+        {
+          "name": "symbol_collision",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "git_history",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "upstream_main",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "changelog",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shape",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "proposal_id": "param-type-keyed-tuple",
+      "passed": true,
+      "checks": [
+        {
+          "name": "symbol_collision",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "git_history",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "upstream_main",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "changelog",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shape",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "proposal_id": "option-depends-on-requirement",
+      "passed": false,
+      "checks": [
+        {
+          "name": "symbol_collision",
+          "passed": false,
+          "detail": "click.option does not exist (cannot modify)"
+        },
+        {
+          "name": "git_history",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "upstream_main",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "changelog",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shape",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "proposal_id": "option-value-transform",
+      "passed": false,
+      "checks": [
+        {
+          "name": "symbol_collision",
+          "passed": false,
+          "detail": "click.option does not exist (cannot modify)"
+        },
+        {
+          "name": "git_history",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "upstream_main",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "changelog",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shape",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "proposal_id": "formatting-write-key-value",
+      "passed": true,
+      "checks": [
+        {
+          "name": "symbol_collision",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "git_history",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "upstream_main",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "changelog",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shape",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "proposal_id": "formatting-command-help-banner",
+      "passed": true,
+      "checks": [
+        {
+          "name": "symbol_collision",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "git_history",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "upstream_main",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "changelog",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shape",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "proposal_id": "context-consume-param",
+      "passed": true,
+      "checks": [
+        {
+          "name": "symbol_collision",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "git_history",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "upstream_main",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "changelog",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shape",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "proposal_id": "context-command-before-invoke",
+      "passed": true,
+      "checks": [
+        {
+          "name": "symbol_collision",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "git_history",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "upstream_main",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "changelog",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shape",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "proposal_id": "termui-testing-isolated-env",
+      "passed": true,
+      "checks": [
+        {
+          "name": "symbol_collision",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "git_history",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "upstream_main",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "changelog",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "shape",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "proposal_id": "termui-testing-result-output-helpers",
+      "passed": false,
+      "checks": [
+        {
+          "name": "symbol_collision",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "git_history",
+          "passed": false,
+          "detail": "lines: ['7996a89 Help pages no longer break a line within a hyphenated word', 'ff0c369 Add a standalone application guide for Nuitka']"
+        },
+        {
+          "name": "upstream_main",
+          "passed": false,
+          "detail": "lines touched after pin: 7996a89 Help pages no longer break a line within a hyphenated word; lines present in origin/main tree"
+        },
+        {
+          "name": "changelog",
+          "passed": false,
+          "detail": "lines"
+        },
+        {
+          "name": "shape",
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    }
+  ],
+  "selected": [
+    "choice-prefix-match",
+    "option-mutually-exclusive",
+    "formatting-write-key-value",
+    "context-alias-resolution",
+    "termui-prompt-validator"
+  ],
+  "rounds": 2
+}

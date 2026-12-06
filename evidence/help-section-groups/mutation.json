@@ -1,0 +1,46 @@
+{
+  "task_id": "help-section-groups",
+  "results": [
+    {
+      "mutant_id": "help-section-groups-m1",
+      "operator": "if_negate",
+      "file": "src/click/core.py",
+      "line": 1313,
+      "original": "opts_default",
+      "mutated": "not (opts_default)",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "f2p",
+      "runner": "local"
+    },
+    {
+      "mutant_id": "help-section-groups-m2",
+      "operator": "bool_flip",
+      "file": "src/click/core.py",
+      "line": 1304,
+      "original": "isinstance(param, Option) and param.help_group",
+      "mutated": "isinstance(param, Option) or param.help_group",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "p2p",
+      "runner": "local"
+    },
+    {
+      "mutant_id": "help-section-groups-m3",
+      "operator": "cmp_flip",
+      "file": "src/click/core.py",
+      "line": 1306,
+      "original": "hg not in groups",
+      "mutated": "hg in groups",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "f2p",
+      "runner": "local"
+    }
+  ],
+  "killed": 3,
+  "evaluated": 3,
+  "kill_rate": 1.0,
+  "passed": true,
+  "runner": "local"
+}

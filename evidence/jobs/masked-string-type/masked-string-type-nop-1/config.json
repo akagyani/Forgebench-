@@ -1,0 +1,15 @@
+{
+    "job_name": "masked-string-type-nop-1",
+    "jobs_dir": "/home/kiit/work/forgebench/evidence/jobs/masked-string-type",
+    "quiet": true,
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "/home/kiit/work/forgebench/tasks/masked-string-type"
+        }
+    ]
+}

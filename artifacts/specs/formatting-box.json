@@ -1,0 +1,24 @@
+{
+  "task_id": "formatting-box",
+  "axis": "formatting",
+  "title": "Boxed Text Formatting",
+  "instruction_md": "Summary: Add a HelpFormatter method to render boxed or framed text blocks for important notices or section headers. Existing behaviour of all HelpFormatter methods and Click components must keep working unchanged.\n\n## Interface\n\n- ADD click.formatting.HelpFormatter.write_box: def write_box(self, text: str, border_char: str = '#') -> None - Write a boxed text block to the formatter.\n\n## Behaviour\n\n1. Calling write_box on HelpFormatter wraps the provided text in an ASCII box using the specified border_char as the border character.\n2. The default border_char is # when not explicitly provided.\n3. Box width automatically wraps internal lines to fit the available content width determined by the formatter settings.\n4. Empty strings or whitespace-only strings are handled gracefully without breaking box borders, rendering a minimal valid box frame or empty padded interior.\n5. Multi-line input strings are preserved with each line wrapped and boxed appropriately according to the formatter's current width.\n\n## Errors and edge cases\n\n1. If text contains lines longer than the available width, those lines are wrapped to fit within the box interior.\n2. Passing an empty string produces a valid empty box structure without raising exceptions.\n3. Passing a single character for border_char forms a consistent frame around the text block.\n\n## Examples\n\nformatter = click.formatting.HelpFormatter(width=30)\nformatter.write_box(\"Hello World\")\n",
+  "public_api": [
+    {
+      "module": "click.formatting",
+      "qualname": "HelpFormatter.write_box",
+      "change": "add",
+      "signature": "def write_box(self, text: str, border_char: str = '#') -> None",
+      "summary": "Write a boxed text block to the formatter."
+    }
+  ],
+  "behaviors": [
+    "Calling write_box on HelpFormatter wraps the text in an ASCII box using borders.",
+    "Box width automatically wraps internal lines to fit the specified content width.",
+    "Empty strings or whitespace are handled gracefully without breaking box borders."
+  ],
+  "lint": {
+    "passed": true,
+    "violations": []
+  }
+}

@@ -1,0 +1,11 @@
+{
+    "task": {
+        "path": "/home/kiit/work/forgebench/tasks/context-ephemeral-meta"
+    },
+    "trial_name": "context-ephemeral-meta__CBWr5i9",
+    "trials_dir": "/home/kiit/work/forgebench/evidence/jobs/context-ephemeral-meta/context-ephemeral-meta-nop-1",
+    "agent": {
+        "name": "nop"
+    },
+    "job_id": "8e413885-77e5-4752-8179-9b62a8de9d81"
+}

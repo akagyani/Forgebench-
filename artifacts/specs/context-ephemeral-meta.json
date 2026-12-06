@@ -1,0 +1,24 @@
+{
+  "task_id": "context-ephemeral-meta",
+  "axis": "context",
+  "title": "Ephemeral Context Meta",
+  "instruction_md": "# Feature: Ephemeral Context Meta\n\nAdd a mechanism to mark certain `ctx.meta` keys as non-inheritable by child contexts in Click.\n\n## Interface\n\n- `click.core.Context.set_meta`: `def set_meta(self, key: str, value: t.Any, ephemeral: bool = False) -> None`\n\nExisting behaviour of `click.core.Context` and `ctx.meta` must keep working.\n\n## Behaviour\n\n1. When `ctx.set_meta(key, value, ephemeral=True)` is called, the specified key and value are stored in `ctx.meta`, but this key is marked as ephemeral (non-inheritable).\n2. When `ctx.set_meta(key, value, ephemeral=False)` (or just using standard dictionary assignment on `ctx.meta`) is called, the key and value are stored and remain inheritable by child contexts.\n3. When a child context is created from a parent context, any keys in the parent's `meta` that were marked as ephemeral are excluded from the child context's `meta` dictionary.\n4. Calling `ctx.get_meta(key)` on the context where the ephemeral meta was set successfully retrieves the value.\n5. Calling `ctx.get_meta(key)` on a child context for a key that was marked ephemeral in the parent context returns the default value (or raises `KeyError` if no default is provided, matching existing `get_meta` behavior).\n\n## Errors and edge cases\n\n- If `key` does not exist in `ctx.meta`, calling `ctx.get_meta(key)` behaves according to existing `get_meta` rules (returning a default or raising `KeyError`).\n- Overwriting an existing meta key using `set_meta` with a different `ephemeral` flag updates its inheritance status accordingly.\n\n## Examples\n",
+  "public_api": [
+    {
+      "module": "click.core",
+      "qualname": "Context.set_meta",
+      "change": "add",
+      "signature": "def set_meta(self, key: str, value: t.Any, ephemeral: bool = False) -> None",
+      "summary": "Sets a meta value with optional inheritance control."
+    }
+  ],
+  "behaviors": [
+    "Keys added to 'ctx.meta' via 'ctx.set_meta(key, value, ephemeral=True)' are not visible when a sub-command creates a child context.",
+    "Standard 'ctx.meta[key] = value' remains inheritable as per current behavior.",
+    "Calling 'ctx.get_meta(key)' retrieves the value regardless of its ephemerality in the current context."
+  ],
+  "lint": {
+    "passed": true,
+    "violations": []
+  }
+}

@@ -1,0 +1,10 @@
+{
+    "job_name": "clirunner-env-update-oracle-3",
+    "jobs_dir": "/home/kiit/work/forgebench/evidence/jobs/clirunner-env-update",
+    "quiet": true,
+    "tasks": [
+        {
+            "path": "/home/kiit/work/forgebench/tasks/clirunner-env-update"
+        }
+    ]
+}

@@ -1,0 +1,31 @@
+{
+  "task_id": "range-step-param-type",
+  "axis": "types",
+  "title": "Step Support for IntRange and FloatRange",
+  "instruction_md": "Summary: Extend IntRange and FloatRange parameter types to support an optional step constraint during validation. Existing behaviour must keep working. \n\n## Interface\n- MODIFY `click.types.IntRange`: `def __init__(self, min: int | None = None, max: int | None = None, clamp: bool = False, step: int | None = None) -> None`\n- MODIFY `click.types.FloatRange`: `def __init__(self, min: float | None = None, max: float | None = None, clamp: bool = False, step: float | None = None) -> None`\n\n## Behaviour\n1. When IntRange(0, 10, step=2) receives 4, it succeeds and returns 4.\n2. When IntRange(0, 10, step=3) receives 5, it raises BadParameter indicating the value must be a multiple of the step.\n3. When IntRange(min=0, step=5) receives 12, it raises BadParameter because 12 is not a valid step increment from min.\n\n## Errors and edge cases\n- Step must be greater than zero.\n\n## Examples\n- IntRange(0, 10, step=2)\n",
+  "public_api": [
+    {
+      "module": "click.types",
+      "qualname": "IntRange",
+      "change": "modify",
+      "signature": "def __init__(self, min: int | None = None, max: int | None = None, clamp: bool = False, step: int | None = None) -> None",
+      "summary": "IntRange with step validation."
+    },
+    {
+      "module": "click.types",
+      "qualname": "FloatRange",
+      "change": "modify",
+      "signature": "def __init__(self, min: float | None = None, max: float | None = None, clamp: bool = False, step: float | None = None) -> None",
+      "summary": "FloatRange with step validation."
+    }
+  ],
+  "behaviors": [
+    "When IntRange(0, 10, step=2) receives 4, it succeeds and returns 4.",
+    "When IntRange(0, 10, step=3) receives 5, it raises BadParameter indicating the value must be a multiple of the step.",
+    "When IntRange(min=0, step=5) receives 12, it raises BadParameter because 12 is not a valid step increment from min."
+  ],
+  "lint": {
+    "passed": true,
+    "violations": []
+  }
+}

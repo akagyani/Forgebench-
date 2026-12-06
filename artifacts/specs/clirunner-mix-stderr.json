@@ -1,0 +1,24 @@
+{
+  "task_id": "clirunner-mix-stderr",
+  "axis": "termui_testing",
+  "title": "CliRunner Stderr Mixing",
+  "instruction_md": "# Feature: CliRunner Stderr Mixing\n\nAdd a `mix_stderr` parameter to `CliRunner.invoke` to control whether standard error is interleaved into the resulting output string. Existing behaviour of Click 8.5.1 must keep working.\n\n## Interface\n\nModify `click.testing.CliRunner.invoke` with the following signature and default value:\n",
+  "public_api": [
+    {
+      "module": "click.testing",
+      "qualname": "CliRunner.invoke",
+      "change": "modify",
+      "signature": "def invoke(self, cli, args=None, input=None, env=None, catch_exceptions=None, color=False, mix_stderr=False, **extra)",
+      "summary": "Adds mix_stderr to control output interleaving."
+    }
+  ],
+  "behaviors": [
+    "When 'mix_stderr=True', 'result.output' contains both stdout and stderr interleaved.",
+    "When 'mix_stderr=False' (default), 'result.output' only contains stdout (matching 8.5.1 behavior).",
+    "The 'result.stderr' attribute remains available and contains only the stderr stream regardless of this setting."
+  ],
+  "lint": {
+    "passed": true,
+    "violations": []
+  }
+}

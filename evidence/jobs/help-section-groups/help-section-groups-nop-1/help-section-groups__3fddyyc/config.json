@@ -1,0 +1,11 @@
+{
+    "task": {
+        "path": "/home/kiit/work/forgebench/tasks/help-section-groups"
+    },
+    "trial_name": "help-section-groups__3fddyyc",
+    "trials_dir": "/home/kiit/work/forgebench/evidence/jobs/help-section-groups/help-section-groups-nop-1",
+    "agent": {
+        "name": "nop"
+    },
+    "job_id": "6c6c1828-cfde-40f5-8adf-93fbccd6f6e0"
+}

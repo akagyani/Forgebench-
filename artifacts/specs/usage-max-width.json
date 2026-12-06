@@ -1,0 +1,24 @@
+{
+  "task_id": "usage-max-width",
+  "axis": "formatting",
+  "title": "Context-Aware Usage Wrapping",
+  "instruction_md": "Summary: Introduce a 'usage_max_width' setting to Context to allow usage lines to wrap differently than the main help body, giving developers more control over how command-line usage summaries are formatted in constrained spaces. Existing behaviour of all other formatting features must keep working.\n\n## Interface\n\n- MODIFY `click.core.Context`: `def __init__(self, command: Command, parent: t.Optional[Context] = None, info_name: t.Optional[str] = None, charset: str = 'utf-8', terminal_width: t.Optional[int] = None, max_content_width: t.Optional[int] = None, usage_max_width: t.Optional[int] = None, resilient_parsing: bool = False, token_normalize_func: t.Optional[t.Callable[[str], str]] = None, default_map: t.Optional[t.dict[str, t.Any]] = None, obj: t.Optional[t.Any] = None, auto_envvar_prefix: t.Optional[str] = None, color: t.Optional[bool] = None, show_default: t.Optional[bool] = None) -> None`\n\n## Behaviour\n\n1. When `usage_max_width` is explicitly set to an integer value on a `Context`, any generated usage line (`Usage: ...`) must be wrapped to that specific width constraint.\n2. If the terminal width or `max_content_width` is larger than `usage_max_width`, the usage section formatting still respects `usage_max_width` independently of the main help body.\n3. If `usage_max_width` is `None` (the default), the usage line formatting falls back to the standard formatter width determined by `max_content_width` or the terminal width.\n4. If `usage_max_width` is smaller than the combined length of the program name and its initial arguments, the wrapping mechanism breaks lines as aggressively as possible, placing subsequent arguments on new lines starting directly after the program name or respecting natural word boundaries without raising layout exceptions.\n\n## Errors and edge cases\n\n- Passing a non-integer, non-None value to `usage_max_width` may raise standard type errors during formatting or initialization.\n- A `usage_max_width` of zero or negative integers causes the usage formatter to wrap at the earliest available boundary.\n\n## Examples\n",
+  "public_api": [
+    {
+      "module": "click.core",
+      "qualname": "Context",
+      "change": "modify",
+      "signature": "def __init__(self, ..., usage_max_width: t.Optional[int] = None, **attrs)",
+      "summary": "Adds usage_max_width to control usage line wrapping."
+    }
+  ],
+  "behaviors": [
+    "If 'usage_max_width' is set, the 'Usage: ...' line is wrapped at this specific width even if the terminal is wider.",
+    "If 'usage_max_width' is smaller than the program name and first argument, it wraps as aggressively as possible after the program name.",
+    "Defaults to None, which maintains existing behavior of using the standard formatter width."
+  ],
+  "lint": {
+    "passed": true,
+    "violations": []
+  }
+}

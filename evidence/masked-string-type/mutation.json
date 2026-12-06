@@ -1,0 +1,46 @@
+{
+  "task_id": "masked-string-type",
+  "results": [
+    {
+      "mutant_id": "masked-string-type-m1",
+      "operator": "cmp_flip",
+      "file": "src/click/types.py",
+      "line": 339,
+      "original": "m != \"A\"",
+      "mutated": "m == 'A'",
+      "reward": 0.6,
+      "killed": true,
+      "killed_by": "f2p",
+      "runner": "local"
+    },
+    {
+      "mutant_id": "masked-string-type-m2",
+      "operator": "const_str",
+      "file": "src/click/types.py",
+      "line": 341,
+      "original": "\"{value!r} does not match mask {mask!r}.\"",
+      "mutated": "'{value!r} does not match mask {mask!r}.~'",
+      "reward": 1.0,
+      "killed": false,
+      "killed_by": "",
+      "runner": "local"
+    },
+    {
+      "mutant_id": "masked-string-type-m3",
+      "operator": "bool_flip",
+      "file": "src/click/types.py",
+      "line": 323,
+      "original": "m == \"A\" and not c.isalpha()",
+      "mutated": "m == 'A' or not c.isalpha()",
+      "reward": 0.8,
+      "killed": true,
+      "killed_by": "f2p",
+      "runner": "local"
+    }
+  ],
+  "killed": 2,
+  "evaluated": 3,
+  "kill_rate": 0.6667,
+  "passed": true,
+  "runner": "local"
+}

@@ -1,0 +1,15 @@
+{
+    "job_name": "help-section-groups-nop-1",
+    "jobs_dir": "/home/kiit/work/forgebench/evidence/jobs/help-section-groups",
+    "quiet": true,
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "/home/kiit/work/forgebench/tasks/help-section-groups"
+        }
+    ]
+}

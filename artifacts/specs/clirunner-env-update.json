@@ -1,0 +1,24 @@
+{
+  "task_id": "clirunner-env-update",
+  "axis": "termui_testing",
+  "title": "CliRunner Persistent Env",
+  "instruction_md": "# Feature: CliRunner Persistent Env\n\n## Summary\nEnhance `click.testing.CliRunner` to support a persistent environment mapping that retains environment variables across multiple `invoke` calls on the same runner instance, while supporting per-runner defaults, runner-level `env` overrides, and per-invocation `env` overrides. Existing behavior of `CliRunner` and its existing parameters must keep working.\n\n## Interface\n",
+  "public_api": [
+    {
+      "module": "click.testing",
+      "qualname": "CliRunner",
+      "change": "modify",
+      "signature": "def __init__(self, charset='utf-8', env=None, echo_stdin=False, catch_exceptions=True, capture='sys', persistent_env: t.Optional[t.Dict[str, str]] = None)",
+      "summary": "Adds persistent_env to CliRunner."
+    }
+  ],
+  "behaviors": [
+    "Environment variables set in 'runner.persistent_env' are automatically included in every 'invoke' call.",
+    "Variables passed directly to 'invoke(..., env=...)' override the persistent environment for that specific call.",
+    "The 'make_env' method is updated to merge the persistent environment with overrides."
+  ],
+  "lint": {
+    "passed": true,
+    "violations": []
+  }
+}

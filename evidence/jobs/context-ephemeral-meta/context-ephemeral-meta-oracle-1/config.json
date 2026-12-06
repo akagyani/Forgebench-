@@ -1,0 +1,10 @@
+{
+    "job_name": "context-ephemeral-meta-oracle-1",
+    "jobs_dir": "/home/kiit/work/forgebench/evidence/jobs/context-ephemeral-meta",
+    "quiet": true,
+    "tasks": [
+        {
+            "path": "/home/kiit/work/forgebench/tasks/context-ephemeral-meta"
+        }
+    ]
+}

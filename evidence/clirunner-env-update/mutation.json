@@ -1,0 +1,22 @@
+{
+  "task_id": "clirunner-env-update",
+  "results": [
+    {
+      "mutant_id": "clirunner-env-update-m1",
+      "operator": "bool_flip",
+      "file": "src/click/testing.py",
+      "line": 379,
+      "original": "persistent_env or {}",
+      "mutated": "persistent_env and {}",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "f2p",
+      "runner": "local"
+    }
+  ],
+  "killed": 1,
+  "evaluated": 1,
+  "kill_rate": 1.0,
+  "passed": false,
+  "runner": "local"
+}

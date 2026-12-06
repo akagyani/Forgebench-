@@ -1,0 +1,24 @@
+{
+  "task_id": "masked-string-type",
+  "axis": "types",
+  "title": "Masked String ParamType",
+  "instruction_md": "# Feature: Masked String ParamType\n\n## Summary\nImplement a new `click.types.MaskedString` parameter type that validates input strings against a fixed-length character mask without utilizing regular expressions, while providing specific error feedback when mask violations occur.\n\n## Interface\n- Add `click.types.MaskedString`:\n",
+  "public_api": [
+    {
+      "module": "click.types",
+      "qualname": "MaskedString",
+      "change": "add",
+      "signature": "def __init__(self, mask: str)",
+      "summary": "A type that validates strings against a simple character mask (9=digit, A=alpha, others=literal)."
+    }
+  ],
+  "behaviors": [
+    "The type validates that the input length matches the mask length exactly; otherwise, it raises a BadParameter error.",
+    "The mask uses '9' for digits, 'A' for alphabetic characters, and treats any other character as a literal that must match exactly (e.g., a hyphen in '99-AA').",
+    "If a character at a specific position does not match the mask requirement (e.g., a letter where a digit '9' was expected), it raises a BadParameter exception indicating the expected format."
+  ],
+  "lint": {
+    "passed": true,
+    "violations": []
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "task_id": "context-ephemeral-meta",
+  "results": [
+    {
+      "mutant_id": "context-ephemeral-meta-m1",
+      "operator": "return_none",
+      "file": "src/click/core.py",
+      "line": 625,
+      "original": "return self._meta[key]",
+      "mutated": "return None",
+      "reward": 0.2,
+      "killed": true,
+      "killed_by": "f2p",
+      "runner": "local"
+    },
+    {
+      "mutant_id": "context-ephemeral-meta-m2",
+      "operator": "cmp_flip",
+      "file": "src/click/core.py",
+      "line": 389,
+      "original": "parent is not None",
+      "mutated": "parent is None",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "f2p",
+      "runner": "local"
+    },
+    {
+      "mutant_id": "context-ephemeral-meta-m3",
+      "operator": "raise_remove",
+      "file": "src/click/core.py",
+      "line": 628,
+      "original": "raise KeyError(key)",
+      "mutated": "pass",
+      "reward": 0.6,
+      "killed": true,
+      "killed_by": "f2p",
+      "runner": "local"
+    }
+  ],
+  "killed": 3,
+  "evaluated": 3,
+  "kill_rate": 1.0,
+  "passed": true,
+  "runner": "local"
+}

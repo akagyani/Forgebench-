@@ -1,0 +1,105 @@
+{
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "profile": {
+    "deterministic": true,
+    "p2p_universe": 2434,
+    "flaky": 0,
+    "commit_ok": true,
+    "tag_peels_to_sha": true
+  },
+  "plan": {
+    "proposed": 20,
+    "passed_novelty": 14,
+    "selected": [
+      "choice-prefix-match",
+      "option-mutually-exclusive",
+      "formatting-write-key-value",
+      "context-alias-resolution",
+      "termui-prompt-validator"
+    ],
+    "main_head": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+    "rounds": 2
+  },
+  "tasks": [
+    {
+      "task_id": "clirunner-env-update",
+      "axis": "termui_testing",
+      "f2p": 5,
+      "p2p": 2434,
+      "nop_reward": 0.0,
+      "oracle_reward": 1.0,
+      "validation_passed": true,
+      "validation_runner": "local",
+      "repair_iterations": 0,
+      "mutants_killed": 1,
+      "mutants_evaluated": 1,
+      "kill_rate": 1.0,
+      "mutation_passed": false,
+      "mutation_runner": "local"
+    },
+    {
+      "task_id": "context-ephemeral-meta",
+      "axis": "context",
+      "f2p": 5,
+      "p2p": 2434,
+      "nop_reward": 0.0,
+      "oracle_reward": 1.0,
+      "validation_passed": true,
+      "validation_runner": "local",
+      "repair_iterations": 0,
+      "mutants_killed": 3,
+      "mutants_evaluated": 3,
+      "kill_rate": 1.0,
+      "mutation_passed": true,
+      "mutation_runner": "local"
+    },
+    {
+      "task_id": "help-section-groups",
+      "axis": "formatting",
+      "f2p": 5,
+      "p2p": 2434,
+      "nop_reward": 0.0,
+      "oracle_reward": 1.0,
+      "validation_passed": true,
+      "validation_runner": "local",
+      "repair_iterations": 0,
+      "mutants_killed": 3,
+      "mutants_evaluated": 3,
+      "kill_rate": 1.0,
+      "mutation_passed": true,
+      "mutation_runner": "local"
+    },
+    {
+      "task_id": "masked-string-type",
+      "axis": "types",
+      "f2p": 5,
+      "p2p": 2434,
+      "nop_reward": 0.0,
+      "oracle_reward": 1.0,
+      "validation_passed": true,
+      "validation_runner": "local",
+      "repair_iterations": 0,
+      "mutants_killed": 2,
+      "mutants_evaluated": 3,
+      "kill_rate": 0.6667,
+      "mutation_passed": true,
+      "mutation_runner": "local"
+    }
+  ],
+  "certified": [],
+  "llm": {
+    "calls": 283,
+    "prompt_tokens": 3704580,
+    "completion_tokens": 550289,
+    "latency_s": 5014.9,
+    "failed_calls": 101
+  },
+  "stage_seconds": {
+    "1-profile": 336.21,
+    "2-plan": 962.28,
+    "3-specify": 1538.0,
+    "4-synthesize": 2428.46,
+    "6-validate": 386.38,
+    "7-mutate": 108.64
+  }
+}

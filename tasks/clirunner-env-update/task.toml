@@ -1,0 +1,34 @@
+schema_version = "1.4"
+
+[task]
+name = "forgebench/clirunner-env-update"
+version = "1.0.0"
+description = "CliRunner Persistent Env"
+keywords = [
+    "click",
+    "feature-development",
+    "termui_testing",
+]
+
+[metadata]
+difficulty = "medium"
+category = "feature-development"
+axis = "termui_testing"
+source_repo = "https://github.com/pallets/click.git"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+base_tag = "8.5.1"
+fail_to_pass_count = 5
+pass_to_pass_count = 2434
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "shared"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 900.0
+os = "linux"
+cpus = 2
+memory_mb = 4096

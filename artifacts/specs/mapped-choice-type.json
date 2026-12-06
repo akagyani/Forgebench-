@@ -1,0 +1,26 @@
+{
+  "task_id": "mapped-choice-type",
+  "axis": "types",
+  "title": "Mapped Choice Type",
+  "instruction_md": "# Feature: Mapped Choice Type\n\nSummary: Extend the `Choice` type in Click to support a mapping of input strings to arbitrary Python objects, allowing the CLI to accept user-friendly choice names while the command callback receives the corresponding internal representation.\n\n## Interface\n",
+  "public_api": [
+    {
+      "module": "click.types",
+      "qualname": "Choice",
+      "change": "modify",
+      "signature": "def __init__(self, choices: cabc.Iterable[t.Any] | cabc.Mapping[str, t.Any], case_sensitive: bool=True)",
+      "summary": "Modify Choice to accept a mapping where keys are valid CLI inputs and values are the resulting Python objects."
+    }
+  ],
+  "behaviors": [
+    "When initialized with a dict, the Choice type accepts any key as a valid input and returns the corresponding value to the command callback.",
+    "The help text and error messages (invalid choice) display the keys of the mapping as the available options.",
+    "If an invalid key is provided, it raises a BadParameter exception listing only the keys of the mapping, e.g., 'invalid choice: foo. (choose from a, b)'."
+  ],
+  "lint": {
+    "passed": false,
+    "violations": [
+      "length 288 outside [700,7000]"
+    ]
+  }
+}

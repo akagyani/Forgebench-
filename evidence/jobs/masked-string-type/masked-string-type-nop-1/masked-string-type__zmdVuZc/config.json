@@ -1,0 +1,11 @@
+{
+    "task": {
+        "path": "/home/kiit/work/forgebench/tasks/masked-string-type"
+    },
+    "trial_name": "masked-string-type__zmdVuZc",
+    "trials_dir": "/home/kiit/work/forgebench/evidence/jobs/masked-string-type/masked-string-type-nop-1",
+    "agent": {
+        "name": "nop"
+    },
+    "job_id": "2ac8d77e-26e1-432a-8315-575f0b416052"
+}
